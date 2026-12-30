@@ -16,6 +16,7 @@
 #include "assets/lang_log.h"
 #include "assets/lang_network.h"
 #include "assets/lang_pixel.h"
+#include "assets/lang_plural.h"
 #include "assets/lang_reading.h"
 #include "assets/lang_reader.h"
 #include "assets/lang_screen.h"
@@ -1767,6 +1768,8 @@ static bool s_language_writer = false;            // 同时只运行一个语言
     X(LIBRARY_MARK_READ, "标为读完", "Mark as read") \
     X(LIBRARY_MARK_UNREAD, "标为未读", "Mark as unread") \
     X(LIBRARY_BOOKS, "书籍", "Books") \
+    X(LIBRARY_BOOK_COUNT_ONE, "本书", "book") \
+    X(LIBRARY_BOOK_COUNT_OTHER, "本书", "books") \
     X(LIBRARY_AUTHORS, "作者", "Authors") \
     X(LIBRARY_COLLECTIONS, "合集", "Collections") \
     X(LIBRARY_AUDIO, "音频", "Audio") \
@@ -2154,19 +2157,6 @@ const char* LangBookHomeLabel(bool /*chinese*/) {
 LANG_STRING_LIST(LANG_DECL)
 #undef LANG_DECL
 
-static const char* LangNormalizeCode(const char* code) {
-    if (code == nullptr) {
-        return "en-US";
-    }
-    if (std::strcmp(code, "en-US") == 0) {
-        return "en-US";
-    }
-    if (std::strcmp(code, "pl-PL") == 0) {
-        return "pl-PL";
-    }
-    return "en-US";
-}
-
 static const char** const kLangTargets[] = {
 #define LANG_TARGET(name, zh, en) &LangString_##name,
     LANG_STRING_LIST(LANG_TARGET)
@@ -2183,6 +2173,56 @@ struct LangLocaleEntry {
 static constexpr LangLocaleEntry kLangPl[] = {
 #include "locales/pl-PL.inc"
 };
+
+static constexpr LangLocaleEntry kLangFr[] = {
+#include "locales/fr-FR.inc"
+};
+
+static constexpr LangLocaleEntry kLangDe[] = {
+#include "locales/de-DE.inc"
+};
+
+static constexpr LangLocaleEntry kLangEs[] = {
+#include "locales/es-ES.inc"
+};
+
+static constexpr LangLocaleEntry kLangIt[] = {
+#include "locales/it-IT.inc"
+};
+
+struct LangLocale {
+    LangLanguageChoice choice;
+    const LangLocaleEntry* entries;
+    size_t entry_count;
+};
+
+static constexpr LangLocale kLangLocales[] = {
+    {{"en-US", "English"}, nullptr, 0},
+    {{"pl-PL", "Polski"}, kLangPl, sizeof(kLangPl) / sizeof(kLangPl[0])},
+    {{"fr-FR", "Français"}, kLangFr, sizeof(kLangFr) / sizeof(kLangFr[0])},
+    {{"de-DE", "Deutsch"}, kLangDe, sizeof(kLangDe) / sizeof(kLangDe[0])},
+    {{"es-ES", "Español"}, kLangEs, sizeof(kLangEs) / sizeof(kLangEs[0])},
+    {{"it-IT", "Italiano"}, kLangIt, sizeof(kLangIt) / sizeof(kLangIt[0])},
+};
+
+static const LangLocale& LangFindLocale(const char* code) {
+    if (code != nullptr) {
+        for (const auto& locale : kLangLocales) {
+            if (std::strcmp(code, locale.choice.code) == 0) {
+                return locale;
+            }
+        }
+    }
+    return kLangLocales[0];
+}
+
+const LangLanguageChoice* LangLanguageAt(size_t index) {
+    return index < sizeof(kLangLocales) / sizeof(kLangLocales[0]) ? &kLangLocales[index].choice : nullptr;
+}
+
+const char* LangCurrentName() {
+    return LangFindLocale(LangCurrent()).choice.name;
+}
 
 static uint32_t s_language_revision = 0;
 
@@ -2235,15 +2275,15 @@ uint32_t LangRevision() {
 }
 
 bool LangSetLanguage(const char* code, bool persist) {
-    const char* normalized = LangNormalizeCode(code);
+    const auto& locale = LangFindLocale(code);
+    const char* normalized = locale.choice.code;
     const bool changed = (LangCode == nullptr) || (std::strcmp(LangCode, normalized) != 0);
     LangApplyLiterals(kLangEn);
-    if (std::strcmp(normalized, "pl-PL") == 0) {
-        for (const auto& entry : kLangPl) {
-            const size_t index = static_cast<size_t>(entry.id);
-            if (index < kLangStringCount && entry.text != nullptr && entry.text[0] != '\0') {
-                *kLangTargets[index] = entry.text;
-            }
+    for (size_t i = 0; i < locale.entry_count; ++i) {
+        const auto& entry = locale.entries[i];
+        const size_t index = static_cast<size_t>(entry.id);
+        if (index < kLangStringCount && entry.text != nullptr && entry.text[0] != '\0') {
+            *kLangTargets[index] = entry.text;
         }
     }
     LangCode = normalized;

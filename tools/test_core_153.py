@@ -1,7 +1,8 @@
 """Regression checks for the 1.5.3 firmware candidate (host; no hardware claims)."""
 from pathlib import Path
+import os
 import struct
-from build_font_data import load_pack, write_pack, FONTPACK_MAX
+from build_font_data import load_pack, write_pack, FONTPACK_MAX, LATIN
 from build_ui_fallback import UI_FALLBACK_KEY, jis, cjk
 import re
 import subprocess
@@ -17,7 +18,7 @@ def parse_english_catalog(source):
 
 def parse_sparse_locale(source):
     entries = re.findall(r'\{\s*LangStringId::([A-Z0-9_]+)\s*,\s*(nullptr|"(?:[^"\\]|\\.)*")\s*\}', source, re.S)
-    assert len(entries) == len({name for name, _ in entries}), "duplicate Polish IDs"
+    assert len(entries) == len({name for name, _ in entries}), "duplicate locale IDs"
     return dict(entries)
 
 
@@ -33,8 +34,8 @@ def printf_signature(text):
 def compile_cpp(source, *include_dirs):
     with tempfile.TemporaryDirectory() as tmp:
         cpp = Path(tmp) / "check.cc"
-        exe = Path(tmp) / "check"
-        cpp.write_text(source)
+        exe = Path(tmp) / ("check.exe" if os.name == "nt" else "check")
+        cpp.write_text(source, encoding="utf-8")
         command = ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror"]
         command += [f"-I{path}" for path in include_dirs]
         subprocess.run(command + [str(cpp), "-o", str(exe)], check=True)
@@ -78,16 +79,14 @@ assert "(opened_ && (size != file_size_ || info.st_mtime != modified_))" in audi
 assert "(opened_ && header != header_)" in audio
 assert "if (!suspended)" in audio and "pdMS_TO_TICKS(50)" in audio
 
-lang=(root/"assets/lang_home.cc").read_text()
+lang=(root/"assets/lang_home.cc").read_text(encoding="utf-8")
 assert "kLangZh" not in lang
-assert 'std::strcmp(code, "en-US") == 0' in lang
-assert 'std::strcmp(code, "pl-PL") == 0' in lang
-assert 'code == nullptr' in lang
-assert 'return "en-US";' in lang and 'return "pl-PL";' in lang
+assert 'std::strcmp(code, locale.choice.code) == 0' in lang
+assert 'return kLangLocales[0];' in lang and '{{"en-US", "English"}, nullptr, 0}' in lang
+assert 'const auto& locale = LangFindLocale(code);' in lang
 assert 'LangSetLanguage(saved.c_str(), false);' in lang
 assert 'saved != "en-US"' not in lang
 assert 'LangApplyLiterals(kLangEn);' in lang
-assert '#include "locales/pl-PL.inc"' in lang
 assert 'LangStringId::kCount' in lang
 assert 's_language_revision' in lang and '++s_language_revision;' in lang
 assert 'uint32_t LangRevision()' in lang
@@ -96,41 +95,54 @@ assert "lv_" not in persist and "Screen" not in persist
 assert 's_pending_language = normalized;' in lang and 's_language_writer' in lang
 assert 'if (code != s_pending_language)' in persist and 'failures >= 3' in persist
 english = parse_english_catalog(lang)
-polish_source = (root/"assets/locales/pl-PL.inc").read_text()
-polish = parse_sparse_locale(polish_source)
-assert english and polish
-assert set(polish) <= set(english), sorted(set(polish) - set(english))
-lang_headers = "\n".join(path.read_text() for path in (root/"assets").glob("*.h"))
-for key in polish:
-    assert f"LangString_{key};" in lang_headers, f"missing declaration: {key}"
-for key in ("SETTINGS_TAB_LANGUAGE", "NAV_HOME", "NAV_LIBRARY", "NAV_SETTINGS", "BOOK_MORE_SETTINGS"):
-    assert polish.get(key) not in (None, '""', "nullptr"), key
-for key, translated in polish.items():
-    if translated == "nullptr":
-        continue
-    translated = translated[1:-1]
-    assert printf_signature(english[key]) == printf_signature(translated), key
+languages = {
+    "pl-PL": ("Polski", "Języki", "Pl"),
+    "fr-FR": ("Français", "Langues", "Fr"),
+    "de-DE": ("Deutsch", "Sprachen", "De"),
+    "es-ES": ("Español", "Idiomas", "Es"),
+    "it-IT": ("Italiano", "Lingue", "It"),
+}
+catalogs = {}
+lang_headers = "\n".join(path.read_text(encoding="utf-8") for path in (root/"assets").glob("*.h"))
+for code, (name, title, suffix) in languages.items():
+    assert f'{{{{"{code}", "{name}"}}, kLang{suffix},' in lang
+    assert f'kLang{suffix}[] = {{\n#include "locales/{code}.inc"' in lang
+    catalog = parse_sparse_locale((root/f"assets/locales/{code}.inc").read_text(encoding="utf-8"))
+    assert catalog["SETTINGS_TAB_LANGUAGE"] == f'"{title}"', code
+    assert set(catalog) <= set(english), (code, set(catalog) - set(english))
+    for key, translated in catalog.items():
+        assert f"LangString_{key};" in lang_headers, f"missing declaration: {key}"
+        if translated not in ("nullptr", '""'):
+            assert printf_signature(english[key]) == printf_signature(translated[1:-1]), (code, key)
+            assert all(
+                any(lo <= ord(char) <= hi for lo, hi in LATIN)
+                for char in translated[1:-1] if char.isalpha()
+            ), (code, key)
+    catalogs[code] = catalog
+
+polish = catalogs["pl-PL"]
+for code in languages.keys() - {"pl-PL"}:
+    for key in polish.keys() | {"LIBRARY_BOOK_COUNT_ONE", "LIBRARY_BOOK_COUNT_OTHER"}:
+        assert catalogs[code].get(key) not in (None, '""', "nullptr"), (code, key)
+
 # Model the exact static-slot contract: English is restored before every nonempty override.
-def effective_slots(active, sparse=polish):
+def effective_slots(sparse):
     slots = dict(english)
-    if active == "pl-PL":
-        for key, value in sparse.items():
-            if value not in (None, "nullptr", '""'):
-                slots[key] = value[1:-1]
+    for key, value in sparse.items():
+        if value not in (None, "nullptr", '""'):
+            slots[key] = value[1:-1]
     return slots
-active_polish = effective_slots("pl-PL")
-for key, value in polish.items():
-    if value in (None, "nullptr", '""'):
-        assert active_polish[key] == english[key], key
-for _ in range(3):
-    assert effective_slots("pl-PL")["SETTINGS_TAB_LANGUAGE"] == "Języki"
-    restored = effective_slots("en-US")
-    assert all(restored[key] == value for key, value in english.items())
-    assert effective_slots("pl-PL", {"NAV_HOME": '""'})["NAV_HOME"] == english["NAV_HOME"]
-    assert effective_slots("pl-PL", {"NAV_HOME": "nullptr"})["NAV_HOME"] == english["NAV_HOME"]
+for code, catalog in catalogs.items():
+    slots = effective_slots(catalog)
+    assert slots["SETTINGS_TAB_LANGUAGE"] == languages[code][1]
+    for key in english.keys() - catalog.keys():
+        assert slots[key] == english[key], (code, key)
+assert effective_slots({}) == english
+for empty in ('""', "nullptr"):
+    assert effective_slots({"NAV_HOME": empty})["NAV_HOME"] == english["NAV_HOME"]
 assert parse_sparse_locale('{LangStringId::NAV_HOME, nullptr}') == {"NAV_HOME": "nullptr"}
 assert printf_signature("%u h %u min and %.60s") == ["%u", "%u", "%.60s"]
-print("PASS localization catalog: exact codes, sparse fallback, unique IDs, format signatures and boot persistence")
+print("PASS localization catalogs: six language codes, coverage, fallback, format signatures and boot persistence")
 
 plural_test = r'''
 #include "lang_plural.h"
@@ -139,6 +151,8 @@ plural_test = r'''
 #include <string>
 static const char* active = "en-US";
 const char* LangCurrent() { return active; }
+const char* LangString_LIBRARY_BOOK_COUNT_ONE = "book";
+const char* LangString_LIBRARY_BOOK_COUNT_OTHER = "books";
 static std::string Count(unsigned value, size_t size = 64) {
     char out[64];
     std::memset(out, 0x5a, sizeof(out));
@@ -161,6 +175,26 @@ int main() {
     assert(Count(1) == "1 książka");
     assert(Count(2) == "2 książki");
     assert(Count(5) == "5 książek");
+    struct BookNouns {
+        const char* code;
+        const char* one;
+        const char* other;
+        const char* zero;
+    };
+    for (const auto& nouns : {
+             BookNouns{"fr-FR", "livre", "livres", "0 livre"},
+             BookNouns{"de-DE", "Buch", "Bücher", "0 Bücher"},
+             BookNouns{"es-ES", "libro", "libros", "0 libros"},
+             BookNouns{"it-IT", "libro", "libri", "0 libri"},
+         }) {
+        active = nouns.code;
+        LangString_LIBRARY_BOOK_COUNT_ONE = nouns.one;
+        LangString_LIBRARY_BOOK_COUNT_OTHER = nouns.other;
+        assert(Count(0) == nouns.zero);
+        assert(Count(1) == std::string("1 ") + nouns.one);
+        assert(Count(2) == std::string("2 ") + nouns.other);
+    }
+    active = "pl-PL";
     char guarded[8];
     std::memset(guarded, 0x5a, sizeof(guarded));
     LangFormatBookCount(122, guarded, 4);
@@ -171,7 +205,7 @@ int main() {
 }
 '''
 compile_cpp(plural_test, root/"assets")
-print("PASS actual plural helper: English/Polish boundaries and bounded output")
+print("PASS actual plural helper: six languages and bounded output")
 
 settings_language = (root/"ui/apps/settings/settings_language_tab.cc").read_text()
 assert '{"zh-CN",' not in settings_language
@@ -275,10 +309,5 @@ int main(){
  }
 }
 """
-with tempfile.TemporaryDirectory() as tmp:
-    cpp=Path(tmp)/"glyph.cc"
-    exe=Path(tmp)/"glyph"
-    cpp.write_text(headers+implementation+main)
-    subprocess.run(["c++","-std=c++17","-Wall","-Wextra","-Werror",str(cpp),"-o",str(exe)],check=True)
-    subprocess.run([str(exe)],check=True)
+compile_cpp(headers+implementation+main)
 print("PASS actual Unicode bitmap scaler: six interface sizes, glyph bounds, zero advance and buffer safety")

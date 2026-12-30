@@ -517,7 +517,7 @@ static void TabValue(SettingsTab id, char* summary, size_t size) {
             std::snprintf(summary, size, "%s", SdLogWriter_IsEnabled() ? LangString_SETTINGS_LOG_ON : LangString_SETTINGS_LOG_OFF);
             break;
         case SettingsTab::kLanguage:
-            std::snprintf(summary, size, "%s", std::strcmp(LangCurrent(), "pl-PL") == 0 ? "Polski" : "English");
+            std::snprintf(summary, size, "%s", LangCurrentName());
             break;
         case SettingsTab::kKosync:
             std::snprintf(summary, size, "%s",

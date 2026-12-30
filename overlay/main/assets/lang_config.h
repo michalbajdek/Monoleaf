@@ -1,15 +1,25 @@
 #pragma once
 
 #include "config.h"
+#include <cstddef>
 #include <cstdint>
 
 #define LANG_DEFAULT_CODE BOARD_DEFAULT_LANGUAGE
 
-extern const char* LangCode;  // Active UI language code (en-US / pl-PL), switchable at runtime
+extern const char* LangCode;  // Active UI language code, switchable at runtime
+
+struct LangLanguageChoice {
+    const char* code;
+    const char* name;
+};
+
+// Returns nullptr after the last supported language.
+const LangLanguageChoice* LangLanguageAt(size_t index);
+const char* LangCurrentName();
 
 /**
  * @brief 切换 UI 语言并更新语言字符串指针
- * @param code "en-US" or "pl-PL"; other values fall back to en-US
+ * @param code A supported language code; other values fall back to en-US
  * @param persist true 时合并请求，异步写入 NVS ui/language
  * @note 写入失败保留当前语言及待保存请求，后续保存请求可重试。
  * @return 语言实际发生变化时为 true

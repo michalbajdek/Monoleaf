@@ -49,17 +49,17 @@ legacy_system = screen.split("auto* system = SettingsCreateListGroup", 1)[1].spl
 assert "SettingsTab::kLanguage" in legacy_system
 language = (root / "settings_language_tab.cc").read_text()
 assert language.count("SettingsCreateListRow(group") == 1
-assert language.index('{"en-US", "English"}') < language.index('{"pl-PL", "Polski"}')
+assert "LangLanguageAt(i)" in language
 assert "LangCurrent()" in language and "LangSetLanguage(code, true)" in language
 assert "SettingsScreen::RefreshLanguage();" in language
-assert 'std::strcmp(LangCurrent(), "pl-PL") == 0 ? "Polski" : "English"' in screen
+assert 'LangCurrentName()' in screen
 assert 'LangSetLanguage(saved.c_str(), false);' in (root.parents[2] / "assets/lang_home.cc").read_text()
-assert 'SettingsCreateListRow(group, choice.name, "", OnLanguageSelected' in language
+assert 'SettingsCreateListRow(group, choice->name, "", OnLanguageSelected' in language
 assert "LV_LABEL_LONG_WRAP" in screen and "ScreenFitLabel" in screen
 polish = (root.parents[2] / "assets/locales/pl-PL.inc").read_text()
 for text in ("Języki", "Ustawienia", "Połączenia", "Ekran główny i biblioteka", "Zaawansowane ustawienia ekranu"):
     assert text in polish, text
-print("PASS language selection: System-only placement, two autonyms, restored active row and Polish labels")
+print("PASS language selection: System-only placement, registry autonyms, restored active row and Polish labels")
 assert buttons.index("HomeMinimal_BuildKeyRows(page);") < buttons.index("SettingsTab::kHaptic") < buttons.index("SettingsKeysBuild(page);")
 assert "return CreateOnCategory<kButtonsPage>();" in screen.split("SettingsScreen::CreateKeys() {", 1)[1].split("\n}", 1)[0]
 home = (root.parents[1] / "home/home_minimal.cc").read_text()
