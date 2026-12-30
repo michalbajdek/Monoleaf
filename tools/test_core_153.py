@@ -142,7 +142,36 @@ for empty in ('""', "nullptr"):
     assert effective_slots({"NAV_HOME": empty})["NAV_HOME"] == english["NAV_HOME"]
 assert parse_sparse_locale('{LangStringId::NAV_HOME, nullptr}') == {"NAV_HOME": "nullptr"}
 assert printf_signature("%u h %u min and %.60s") == ["%u", "%u", "%.60s"]
-print("PASS localization catalogs: six language codes, coverage, fallback, format signatures and boot persistence")
+print("PASS localization catalogs: six language codes, coverage, fallback, format signatures and boot wiring")
+
+# Exercise the validation shared by NVS export and SD import with the menu's language codes.
+config = (root/"sysmgmt/storage/user_config.cc").read_text(encoding="utf-8")
+language_validation = config.split('if (HasKey(field, "language")) {', 1)[1].split('if (HasKey(field, "tap_zones"))', 1)[0]
+choice_codes = ", ".join(f'{{"{code}"}}' for code in ("en-US", *languages))
+compile_cpp(r'''
+#include <cassert>
+#include <cstddef>
+#include <cstring>
+
+struct LangLanguageChoice { const char* code; };
+static constexpr LangLanguageChoice choices[] = {''' + choice_codes + r'''};
+
+const LangLanguageChoice* LangLanguageAt(size_t index) {
+    return index < sizeof(choices) / sizeof(choices[0]) ? &choices[index] : nullptr;
+}
+
+static bool ValidLanguage(const char* text) {''' + language_validation + r'''
+
+int main() {
+    for (const auto& choice : choices) {
+        assert(ValidLanguage(choice.code));
+    }
+    assert(!ValidLanguage(""));
+    assert(!ValidLanguage("zz-ZZ"));
+    assert(!ValidLanguage("PL-pl"));
+}
+''')
+print("PASS settings synchronization accepts all menu languages and rejects unknown codes")
 
 plural_test = r'''
 #include "lang_plural.h"
