@@ -580,9 +580,8 @@ static constexpr ScreenFactory kCategoryFactories[]={CreateOnCategory<kDisplayPa
     SettingsScreen::Create,SettingsScreen::Create,CreateOnCategory<kSystemPage>,CreateOnCategory<kConnectionsPage>,
     CreateOnCategory<kHomePage>};
 static void AtelierTitle(const char* title){
-    SettingsScreen::SetTitle(title);
-    lv_obj_set_style_text_font(s_ui.title,MlFont(MlText::Page),0);
-    lv_obj_set_width(s_ui.title,LV_HOR_RES-UiSx(70));
+    lv_label_set_text(s_ui.title,title);
+    ScreenFitLabel(s_ui.title,LV_HOR_RES-UiSx(70),UiSy(52),MlFont(MlText::Page));
     lv_obj_set_style_text_align(s_ui.title,LV_TEXT_ALIGN_LEFT,0);
     lv_obj_align(s_ui.title,LV_ALIGN_LEFT_MID,UiSx(52),0);
     lv_obj_clear_flag(s_ui.back,LV_OBJ_FLAG_HIDDEN);
@@ -659,7 +658,16 @@ static lv_obj_t* DisplayChoice(lv_obj_t* row,const char* text,bool active,lv_eve
     // Also the chosen one: ShowChosen only changes the colors, and without it the outline was missing once another was chosen.
     lv_obj_set_style_border_color(button,UiColorForeground(),0);
     lv_obj_set_style_border_width(button,std::max<lv_coord_t>(2,MlD(1)),0);
-    lv_obj_set_style_text_font(lv_obj_get_child(button,0),MlFont(MlText::BodyBold),0);
+    auto* label=lv_obj_get_child(button,0);
+    lv_obj_set_style_text_font(label,MlFont(MlText::BodyBold),0);
+    lv_obj_add_event_cb(button,[](lv_event_t* e){
+        auto* button=lv_event_get_current_target_obj(e);
+        const auto width=lv_obj_get_content_width(button);
+        if(width>0){
+            auto* label=lv_obj_get_child(button,0);
+            ScreenFitLabel(label,width,lv_obj_get_content_height(button),MlFont(MlText::BodyBold));
+        }
+    },LV_EVENT_SIZE_CHANGED,nullptr);
     return button;
 }
 static void SelectLibraryView(lv_event_t* e){

@@ -121,6 +121,14 @@ for code, (name, title, suffix) in languages.items():
     catalogs[code] = catalog
 
 polish = catalogs["pl-PL"]
+settings_labels = {
+    "SETTINGS_KEY_HOME_KEY", "SETTINGS_KEY_BOTTOM_PREVIOUS_KEY", "SETTINGS_KEY_BOTTOM_NEXT_KEY",
+    "SETTINGS_KEYS_GESTURE_SWITCH", "SETTINGS_KEYS_GESTURE_RECOGNITION",
+    "SETTINGS_KEYS_FUNCTION_HELP", "SETTINGS_TAB_HAPTIC", "SETTINGS_TAB_FRONTLIGHT",
+    "SETTINGS_ABOUT_MODEL", "SETTINGS_ABOUT_CORES_FMT", "SETTINGS_DEVICE_INFORMATION",
+}
+settings_labels.update(key for key in english if key.startswith(("SETTINGS_UPDATE_", "SETTINGS_SYNC_")))
+assert settings_labels <= polish.keys(), settings_labels - polish.keys()
 for code in languages.keys() - {"pl-PL"}:
     for key in polish.keys() | {"LIBRARY_BOOK_COUNT_ONE", "LIBRARY_BOOK_COUNT_OTHER"}:
         assert catalogs[code].get(key) not in (None, '""', "nullptr"), (code, key)

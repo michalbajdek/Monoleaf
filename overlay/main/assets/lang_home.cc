@@ -1929,6 +1929,83 @@ static bool s_language_writer = false;            // 同时只运行一个语言
     X(MONTH_OCTOBER, "十月", "October") \
     X(MONTH_NOVEMBER, "十一月", "November") \
     X(MONTH_DECEMBER, "十二月", "December") \
+    X(SETTINGS_UPDATE_STABLE, "稳定版 · 静心阅读", "Stable · A quieter way to read.") \
+    X(SETTINGS_UPDATE_TEST_BUILD, "测试版", "Test build") \
+    X(SETTINGS_UPDATE_CURRENT_VERSION, "当前版本", "Current version") \
+    X(SETTINGS_UPDATE_CHECK_PROMPT, "通过 Wi-Fi 检查新版本。", "Check for a new release over Wi-Fi.") \
+    X(SETTINGS_UPDATE_NOT_SELECTED, "未选择更新", "No update selected") \
+    X(SETTINGS_UPDATE_INSTALL, "下载并安装", "Download & install") \
+    X(SETTINGS_UPDATE_CHECK, "检查更新", "Check for updates") \
+    X(SETTINGS_UPDATE_HINT, "无线更新会检查字体与资源的兼容性。如需 USB，请使用网页安装器。更新前请备份。", "OTA checks font and resource compatibility. If USB is required, use the Web Installer. Back up before updating.") \
+    X(SETTINGS_UPDATE_AVAILABLE, "有可用更新", "Update available") \
+    X(SETTINGS_UPDATE_USB_REQUIRED, "有新版本，需通过 USB 安装", "New version · USB installer required") \
+    X(SETTINGS_UPDATE_NO_NOTES, "无版本说明。", "Release notes unavailable.") \
+    X(SETTINGS_UPDATE_CHECKING, "正在检查…", "Checking...") \
+    X(SETTINGS_UPDATE_CONNECTING, "正在连接保存的 Wi-Fi…", "Connecting to saved Wi-Fi...") \
+    X(SETTINGS_UPDATE_REQUESTED, "已请求更新。如安装失败，请重新检查。", "Update requested. Check again if installation fails.") \
+    X(SETTINGS_UPDATE_START_FAILED, "无法启动更新，请重试。", "Could not start update. Try again.") \
+    X(SETTINGS_UPDATE_CONFIRM_FAILED, "无法打开确认窗口，请重试。", "Could not open confirmation. Try again.") \
+    X(SETTINGS_UPDATE_NOTICE, "有新版本，点击检查更新。", "New version available. Tap Check for updates to get it.") \
+    X(SETTINGS_UPDATE_WIFI_REQUIRED, "检查更新前请连接 Wi-Fi。", "Connect to Wi-Fi before checking for updates.") \
+    X(SETTINGS_UPDATE_NO_SAVED_WIFI, "没有保存的 Wi-Fi，请在设置中添加网络后重试。", "No saved Wi-Fi. Add a network in Settings > Connections > Wi-Fi, then retry.") \
+    X(SETTINGS_UPDATE_WIFI_BUSY, "Wi-Fi 正忙。请关闭文件传输或网络设置后重试。", "Wi-Fi is busy. Close file transfer or network setup and retry.") \
+    X(SETTINGS_UPDATE_WIFI_ENABLE_FAILED, "无法启用 Wi-Fi，请重试。", "Could not enable Wi-Fi. Please retry.") \
+    X(SETTINGS_UPDATE_WIFI_CONNECT_FAILED, "无法连接保存的 Wi-Fi，请检查设置后重试。", "Could not connect to a saved Wi-Fi network. Check Wi-Fi settings and retry.") \
+    X(SETTINGS_UPDATE_RATE_LIMITED, "更新服务请求过多，请稍后重试。", "Update service is rate limited. Try again later.") \
+    X(SETTINGS_UPDATE_SERVICE_ERROR, "更新服务不可用或回复过大。", "Update service unavailable or response too large.") \
+    X(SETTINGS_UPDATE_CHECK_TIMEOUT, "检查更新超时，请重试。", "Update check timed out. Try again.") \
+    X(SETTINGS_UPDATE_RESPONSE_INVALID, "更新回复不完整或过大，请重试。", "Incomplete or oversized update response. Try again.") \
+    X(SETTINGS_SYNC_INTRO, "在不同设备上同步阅读位置。", "Keep your reading position across devices.") \
+    X(SETTINGS_SYNC_CURRENT_BOOK, "当前书籍", "CURRENT BOOK") \
+    X(SETTINGS_SYNC_NO_BOOK, "未选择书籍", "No book selected") \
+    X(SETTINGS_SYNC_PROGRESS_UNKNOWN, "阅读进度不可用", "Progress unavailable") \
+    X(SETTINGS_SYNC_PROGRESS_FMT, "已读 %d%%", "%d%% read") \
+    X(SETTINGS_SYNC_LAST_UPLOAD, "最后上传", "Last upload") \
+    X(SETTINGS_SYNC_UNCONFIRMED, "未确认", "Not confirmed") \
+    X(SETTINGS_SYNC_AUTOMATIC, "自动同步", "Automatic sync") \
+    X(SETTINGS_SYNC_NOW, "立即同步", "Sync now") \
+    X(SETTINGS_SYNC_HINT, "打开书籍时获取进度；阅读中和关闭时保存新进度（最多每 15 分钟唤醒一次 Wi-Fi）。", "Pulls progress when opening a book; saves changed progress while reading (Wi-Fi woken at most every 15 min) and when closing.") \
+    X(SETTINGS_SYNC_ACCOUNT, "账号", "Account") \
+    X(SETTINGS_SYNC_SERVER, "服务器", "Server") \
+    X(SETTINGS_SYNC_USERNAME, "用户名", "Username") \
+    X(SETTINGS_SYNC_PASSWORD, "密码", "Password") \
+    X(SETTINGS_SYNC_BOOKMARKS, "将书签发送到 CrossPoint Sync", "Send bookmarks to CrossPoint Sync") \
+    X(SETTINGS_SYNC_MATCH_BY, "书籍匹配方式", "Match books by") \
+    X(SETTINGS_SYNC_FILE_NAME, "文件名", "File name") \
+    X(SETTINGS_SYNC_FILE_CONTENT, "文件内容", "File content") \
+    X(SETTINGS_SYNC_TEST_CONNECTION, "测试连接", "Test connection") \
+    X(SETTINGS_SYNC_NOT_SET, "未设置", "Not set") \
+    X(SETTINGS_SYNC_SAVED, "已保存", "Saved") \
+    X(SETTINGS_SYNC_SAVE_FAILED, "无法保存。", "Could not save.") \
+    X(SETTINGS_SYNC_MATCH_NAME_HINT, "现在按文件名匹配。请在 KOReader 中也选择 Filename。", "Books now match by file name. Set KOReader to Filename too.") \
+    X(SETTINGS_SYNC_MATCH_CONTENT_HINT, "现在按文件内容匹配（KOReader 默认：Binary）。", "Books now match by file content (KOReader default: Binary).") \
+    X(SETTINGS_SYNC_SERVER_HINT, "示例：https://sync.koreader.rocks", "Example: https://sync.koreader.rocks") \
+    X(SETTINGS_SYNC_USERNAME_HINT, "您的 KOReader 同步用户名。", "Your KOReader sync username.") \
+    X(SETTINGS_SYNC_PASSWORD_HINT, "与 KOReader 一样，仅保存密码的 MD5 哈希值。", "Only the password MD5 hash is stored, as in KOReader.") \
+    X(SETTINGS_SYNC_SHOW, "显示", "Show") \
+    X(SETTINGS_SYNC_HIDE, "隐藏", "Hide") \
+    X(SETTINGS_SYNC_SAVE, "保存", "Save") \
+    X(SETTINGS_SYNC_NEED_ACCOUNT, "请输入服务器、用户名和密码。", "Enter server, username and password first.") \
+    X(SETTINGS_SYNC_ENABLED, "同步已开启。", "Sync enabled.") \
+    X(SETTINGS_SYNC_DISABLED, "同步已关闭。", "Sync disabled.") \
+    X(SETTINGS_SYNC_BOOKMARKS_REMOTE, "书签和页面开头的文字将随阅读位置发送到 CrossPoint Sync。", "Bookmarks go to CrossPoint Sync with the reading position, with the first words of the page.") \
+    X(SETTINGS_SYNC_BOOKMARKS_LOCAL, "书签仅保存在本机。", "Bookmarks stay on this reader.") \
+    X(SETTINGS_SYNC_VERIFIED, "已连接，账号验证成功。", "Connected. Account verified.") \
+    X(SETTINGS_SYNC_AUTH_FAILED_FMT, "用户名或密码错误（HTTP %d）。", "Invalid username or password (HTTP %d).") \
+    X(SETTINGS_SYNC_UNREACHABLE, "无法连接，请检查 Wi-Fi 和服务器地址。", "Cannot connect. Check Wi-Fi and server address.") \
+    X(SETTINGS_SYNC_HTTP_ERROR_FMT, "服务器返回 HTTP %d。", "Server returned HTTP %d.") \
+    X(SETTINGS_SYNC_CHECKING, "正在检查…", "Checking...") \
+    X(SETTINGS_SYNC_SETUP_FIRST, "请先开启同步并设置账号。", "Enable sync and set up your account first.") \
+    X(SETTINGS_SYNC_OPEN_BOOK, "请先打开书籍以读取进度。", "Open your book first to load its reading position.") \
+    X(SETTINGS_SYNC_CHECK_REMOTE, "正在检查远程进度…", "Checking remote progress...") \
+    X(SETTINGS_SYNC_PULL_FAILED, "无法检查远程进度，未上传任何内容。", "Could not check remote progress. Nothing uploaded.") \
+    X(SETTINGS_SYNC_REMOTE_AHEAD, "远程进度更靠后。打开书籍继续阅读。", "Remote position is ahead. Open the book to resume it.") \
+    X(SETTINGS_SYNC_MATCHES, "阅读进度已一致。", "Progress already matches.") \
+    X(SETTINGS_SYNC_UPLOADED, "阅读进度已上传。", "Reading progress uploaded.") \
+    X(SETTINGS_SYNC_UPLOAD_FAILED, "上传失败，请重试。", "Upload failed. Try again.") \
+    X(SETTINGS_SYNC_BUSY, "同步正在进行或已关闭。", "Sync is busy or disabled.") \
+    X(SETTINGS_SYNC_START_FAILED, "无法启动同步。", "Sync could not start.") \
+    X(SETTINGS_SYNC_ACCOUNT_HINT, "在 KOReader 中免费注册同步账号（工具 → 进度同步 → 注册），然后在此输入同一账号。进度以百分比匹配，可能相差几行。请在所有设备上使用同一种匹配方式：文件内容对应 Binary，文件名对应 Filename。", "Create a free KOReader account (Tools → Progress sync → Register), then enter the same credentials here. Position matches by percentage, so KOReader may differ by a few lines. Match books by must be the same on every device: File content = KOReader Binary, File name = KOReader Filename.") \
     X(WORKBUDDY_TITLE, "WorkBuddy", "WorkBuddy")
 
 // 构建时导出，网页及协议文案不进入固件运行时语言指针表。

@@ -84,6 +84,10 @@ assert "LangString_SETTINGS_TEXT_EDGES" in screen and "LangString_BOOK_TEXT_EDGE
 choice = screen.split("static lv_obj_t* DisplayChoice(", 1)[1].split("\n}", 1)[0]
 assert "lv_obj_set_style_border_width(button," in choice and "lv_obj_set_style_border_color(button,UiColorForeground(),0);" in choice
 assert "MlPillButton(" not in screen.replace(choice, ""), "every pill of Settings is made by DisplayChoice"
+title = screen.split("static void AtelierTitle(const char* title){", 1)[1].split("\n}", 1)[0]
+assert "ScreenFitLabel(s_ui.title" in title and "MlFont(MlText::Page)" in title
+assert "ScreenFitLabel(label" in choice and "lv_obj_get_content_width(button)" in choice
+assert "LV_EVENT_SIZE_CHANGED" in choice
 assert "kRowHeight = UiSy(64)" in common and "UiSy(51)" not in common
 assert "std::clamp<int>(left/" in screen
 # The first page has the letters and icons of the pages inside: SettingsCreateListRow sets the text, one constant the icons.
