@@ -36,7 +36,7 @@ An independent, reading-first firmware for the **Metalio E-Ink 4 Plus** — ESP3
 | Import | Transfer files over USB or Wi-Fi, scan the microSD card, or browse OPDS catalogs. |
 | Sync | KOReader-compatible reading-position synchronization with confirmed upload status. |
 
-- English-first interface, with Vietnamese text support.
+- English and Polish interface languages. Choose **Settings → System → Languages**, then **English** or **Polski**; the selection applies immediately and is retained. Vietnamese text support remains available.
 - Manrope interface typography and Readerly R reading typography; custom reading fonts remain supported.
 - Shared grayscale landscape artwork and cached book covers, designed to limit unnecessary rendering and memory use.
 - Reading information can be customized; the newer default layout places battery, time and chapter at the top and a slim progress indicator and page count at the bottom. Existing custom preferences are respected.
