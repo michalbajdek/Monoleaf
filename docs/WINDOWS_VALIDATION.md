@@ -1,6 +1,6 @@
 # Windows validation checklist — Polish localization
 
-Use this checklist on an Intel Windows machine for the working tree based on `c416d5228692357f6baef643ba1aaad93b12965d` (`feat/core-localization`) plus the current uncommitted changes.
+Use this checklist on a Windows machine with the `feat/core-localization` checkout. Record the exact source revision with the test results.
 
 ## Current verified state
 
@@ -16,9 +16,9 @@ The two former macOS host blockers are fixed in the working tree:
 - `page_text_raster.cc` explicitly converts the bounded line coordinate to the destination `int`.
 - `test_ui_speed.py` probes `-Wno-class-memaccess` before using it, preserving the flag on GCC and omitting it on Apple Clang.
 
-## 1. Transfer the complete working tree
+## 1. Get the localization branch
 
-Copy the entire working directory, including untracked feature files. A plain `git diff` does not include the new catalog, plural helper, specification files or other untracked files.
+Clone or check out `feat/core-localization`. The branch contains the localization sources, fonts and local build script.
 
 Check that these files exist on Windows:
 
@@ -35,7 +35,7 @@ Do not switch branches during validation.
 
 ## 2. Required host tools
 
-Install Python 3, Git for Windows with Git Bash, and MinGW-w64 providing `g++`. Docker Desktop is needed only for a local font/firmware rebuild.
+Install Python 3, Git for Windows with Git Bash, and MinGW-w64 providing `g++` for the host tests. The firmware build uses the compiler installed with ESP-IDF.
 
 In Git Bash, verify:
 
@@ -59,7 +59,7 @@ python tools/test_minimal_layout.py
 python tools/test_ui_speed.py
 ```
 
-Expected result: every command exits with status 0. In particular:
+Expected result with a sanitizer-capable toolchain: every command exits with status 0. If MinGW reports missing `-lasan` or `-lubsan`, record that the affected test could not finish and run it in the Linux CI environment. In particular:
 
 - `test_reader_regressions.py` gets past `page_text_raster.cc` and finishes all its scenarios.
 - `test_ui_speed.py` compiles without an unknown `-Wno-class-memaccess` error.
@@ -114,23 +114,20 @@ exit "$status"
 
 Save the complete output. A failure message without its command and exit status is not sufficient evidence.
 
-## 5. Optional rebuild on Windows
+## 5. Local firmware build
 
-The already validated Mac artifacts do not need to be rebuilt merely to run the Windows host tests. If a Windows rebuild is required, use Docker Desktop and the same public environment:
+The local build uses the same upstream revision and `470-global` profile as [the CI workflow](../.github/workflows/build.yml). Activate the ESP-IDF **6.1.0** environment for ESP32-S31 and make sure Git is available. In that environment, run from the repository root:
 
-```bash
-docker pull espressif/idf:v6.1
+```powershell
+python -m pip install freetype-py fonttools qoi-conv pillow numpy
+python tools/build_local_firmware.py
 ```
 
-Follow `.github/workflows/build.yml` exactly: upstream commit `72f5531fdd5e9a30fecb3559c438a1bcbcf5b03d`, profile `470-global`, the existing font builder, phase simulation and `build_board.py`. In Git Bash, set `MSYS_NO_PATHCONV=1` if Docker bind-mount paths are rewritten by the shell.
+The first build fetches the pinned Cloud Zao source and ESP-IDF components. The script generates the font pack, checks firmware include boundaries, builds and validates the merged image. On native Windows it puts long Ninja compiler commands into response files and runs LTO in one job. This avoids Windows command-length and shell path issues without modifying firmware sources or partition settings.
 
-Record the resulting fontpack/image sizes, application headroom, SHA-256 values and validator output. Do not mix binaries from different builds.
+The result is `build/local-470-global/out/monoleaf-full-<commit>.bin`. The script prints its SHA-256. Use `--work-dir` to select a different dedicated build directory, for example when switching to a branch that removes overlay files. Keep the image and checksum together when sharing a test build.
 
-Validated Mac full-image SHA-256:
-
-```text
-9cbfb0d462b21e96c4902e541df738ee23597a1dacea3eb8bdcf53a3fbd68063  monoleaf-full-v1.9.2.bin
-```
+For release qualification, run the CI preflight and its EPD phase simulation in the `espressif/idf:v6.1` container. Some native Windows GCC distributions lack ASan/UBSan, and the phase simulator requires POSIX support.
 
 ## 6. Hardware checks still required
 
