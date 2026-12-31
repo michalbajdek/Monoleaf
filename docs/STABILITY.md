@@ -570,6 +570,14 @@ Host tests only. To check on a device:
 - Transfer, for the hotspot and for the home network: open the page with Wi-Fi off and switch it on with the button, and with the tile; switch it off and on during a transfer; leave the page and look for Wi-Fi to go off after 30 seconds. Five minutes without a touch while a 50 MB file is sent. The router restarted during a transfer, and the same address afterwards.
 - Word spacing at -4, 0, 8 and 24: a Vietnamese and an English book, justified and left-aligned, with and without hyphenation, a title in the middle, word hints, a word held for the dictionary; the place in the book before and after a change; the restart of the reader; a backup of the settings and back.
 
+## 1.9.2 — Polish interface qualification
+
+Localization working tree based on `c416d5228692357f6baef643ba1aaad93b12965d` (`feat/core-localization`). Focused host commands `python3 tools/test_core_153.py`, `python3 tools/test_settings_layout.py` and `python3 tools/test_minimal_layout.py` pass. Every command in the existing `preflight` job was executed and the complete macOS run passes. The Apple Clang narrowing issue was fixed by an explicit bounded conversion, and the GCC-only warning flag is now conditionally probed.
+
+The font build passes with all 18 Polish source-glyph assertions. The ESP-IDF 6.1 `470-global` build, image merge, release validation and checksum verification pass. Application headroom is 444,272 bytes in the smallest 5 MiB slot. Full-image SHA-256: `9cbfb0d462b21e96c4902e541df738ee23597a1dacea3eb8bdcf53a3fbd68063`. Windows follow-up instructions are in `docs/WINDOWS_VALIDATION.md`.
+
+No physical qualification has been performed. Device revision, SD card, book, font/AA, refresh profile, brightness and Wi-Fi state are not recorded. The 10 language-switch cycles, 10 restarts and 10 sleep/wake cycles per language, physical text/layout inspection, and 10 reading-return cycles remain pending. Record those results, memory and display checks, and any fallback or stale-label defects before considering this feature stable.
+
 ## 1.9.2 — from the tap to the picture in 1 s
 
 From a 1.9.0 device log: 40 of 93 operations took over 1 s, 0.69 s of each being the panel. Waveforms, voltages, refresh rules, letters and pictures are unchanged. Host tests only; nothing here was measured on a device.
@@ -594,11 +602,3 @@ On a device, same book, fonts and card, a log of 1.9.1 and one of 1.9.2:
 - Settings, Display and each other page five times: headings, hints, values and icons where they were.
 - Swedish: `sv.bin` of the hyphenation zip in `metalio/e-ink/hyphenation` on the card. A Swedish EPUB with Hyphenation on, then a Swedish TXT with SV chosen under Aa > More settings > Text layout. Without the file SV is not offered; with RU, UA and SV the choices take two rows.
 - Free PSRAM and its largest block after an hour of reading with font changes.
-
-## 1.9.2 — Polish interface qualification
-
-Localization working tree based on `c416d5228692357f6baef643ba1aaad93b12965d` (`feat/core-localization`). Focused host commands `python3 tools/test_core_153.py`, `python3 tools/test_settings_layout.py` and `python3 tools/test_minimal_layout.py` pass. Every command in the existing `preflight` job was executed and the complete macOS run passes. The Apple Clang narrowing issue was fixed by an explicit bounded conversion, and the GCC-only warning flag is now conditionally probed.
-
-The font build passes with all 18 Polish source-glyph assertions. The ESP-IDF 6.1 `470-global` build, image merge, release validation and checksum verification pass. Application headroom is 444,272 bytes in the smallest 5 MiB slot. Full-image SHA-256: `9cbfb0d462b21e96c4902e541df738ee23597a1dacea3eb8bdcf53a3fbd68063`. Windows follow-up instructions are in `docs/WINDOWS_VALIDATION.md`.
-
-No physical qualification has been performed. Device revision, SD card, book, font/AA, refresh profile, brightness and Wi-Fi state are not recorded. The 10 language-switch cycles, 10 restarts and 10 sleep/wake cycles per language, physical text/layout inspection, and 10 reading-return cycles remain pending. Record those results, memory and display checks, and any fallback or stale-label defects before considering this feature stable.
